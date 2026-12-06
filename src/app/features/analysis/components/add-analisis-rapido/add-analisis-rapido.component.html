@@ -13,10 +13,13 @@
   <form class="grid grid-cols-3 gap-4 p-6">
     <!-- Fragancia -->
     <mat-form-field appearance="fill" class="w-full">
-      <mat-label>Fragancia</mat-label>
+      <mat-label>Fragancia (0–15)</mat-label>
       <input
         matInput
-        type="text"
+        type="number"
+        min="0"
+        max="15"
+        step="0.25"
         name="fragancia"
         [(ngModel)]="form.fragancia"
         #frag="ngModel"
@@ -26,14 +29,20 @@
       <mat-error *ngIf="frag.hasError('required')">
         La fragancia es obligatoria
       </mat-error>
+      <mat-error *ngIf="frag.hasError('min') || frag.hasError('max')">
+        Debe estar entre 0 y 15
+      </mat-error>
     </mat-form-field>
 
     <!-- Aroma -->
     <mat-form-field appearance="fill" class="w-full">
-      <mat-label>Aroma</mat-label>
+      <mat-label>Aroma (0–15)</mat-label>
       <input
         matInput
-        type="text"
+        type="number"
+        min="0"
+        max="15"
+        step="0.25"
         name="aroma"
         [(ngModel)]="form.aroma"
         #arom="ngModel"
@@ -42,6 +51,9 @@
       />
       <mat-error *ngIf="arom.hasError('required')">
         El aroma es obligatorio
+      </mat-error>
+      <mat-error *ngIf="arom.hasError('min') || arom.hasError('max')">
+        Debe estar entre 0 y 15
       </mat-error>
     </mat-form-field>
 
@@ -116,28 +128,40 @@
       >Químico</mat-checkbox>
 
     <mat-checkbox
-      name="rancio"
-      [(ngModel)]="form.rancio"
-      (ngModelChange)="persist()"
-      >Rancio</mat-checkbox>
-
-    <mat-checkbox
       name="tierra"
       [(ngModel)]="form.tierra"
       (ngModelChange)="persist()"
       >Tierra</mat-checkbox>
 
     <mat-checkbox
-      name="papel"
-      [(ngModel)]="form.papel"
+      name="madera"
+      [(ngModel)]="form.madera"
       (ngModelChange)="persist()"
-      >Papel</mat-checkbox>
+      >Madera</mat-checkbox>
 
     <mat-checkbox
       name="tostado"
       [(ngModel)]="form.tostado"
       (ngModelChange)="persist()"
       >Tostado</mat-checkbox>
+
+    <mat-checkbox
+      name="cereal"
+      [(ngModel)]="form.cereal"
+      (ngModelChange)="persist()"
+      >Cereal</mat-checkbox>
+
+    <mat-checkbox
+      name="quemado"
+      [(ngModel)]="form.quemado"
+      (ngModelChange)="persist()"
+      >Quemado</mat-checkbox>
+
+    <mat-checkbox
+      name="tabaco"
+      [(ngModel)]="form.tabaco"
+      (ngModelChange)="persist()"
+      >Tabaco</mat-checkbox>
 
     <mat-checkbox
       name="nueces_cacao"

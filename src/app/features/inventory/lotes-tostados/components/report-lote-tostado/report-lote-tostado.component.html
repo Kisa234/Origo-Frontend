@@ -26,8 +26,8 @@
                 </h2>
                 <div class="grid grid-cols-2 gap-x-6 text-sm leading-relaxed">
                     <div>
-                        <p><strong>Fragancia:</strong> {{ analisisRapido.fragancia }}</p>
-                        <p><strong>Aroma:</strong> {{ analisisRapido.aroma }}</p>
+                        <p><strong>Fragancia:</strong> {{ analisisRapido.fragancia ?? '—' }}<span *ngIf="analisisRapido.fragancia != null"> / 15</span></p>
+                        <p><strong>Aroma:</strong> {{ analisisRapido.aroma ?? '—' }}<span *ngIf="analisisRapido.aroma != null"> / 15</span></p>
                     </div>
                 </div>
                 <div class="mt-6">
@@ -53,10 +53,12 @@
                         <div class="space-y-1">
                             <p *ngIf="analisisRapido.otros">Otros</p>
                             <p *ngIf="analisisRapido.quimico">Químico</p>
-                            <p *ngIf="analisisRapido.rancio">Rancio</p>
                             <p *ngIf="analisisRapido.tierra">Tierra</p>
-                            <p *ngIf="analisisRapido.papel">Papel</p>
+                            <p *ngIf="analisisRapido.madera">Madera</p>
                             <p *ngIf="analisisRapido.tostado">Tostado</p>
+                            <p *ngIf="analisisRapido.cereal">Cereal</p>
+                            <p *ngIf="analisisRapido.quemado">Quemado</p>
+                            <p *ngIf="analisisRapido.tabaco">Tabaco</p>
                             <p *ngIf="analisisRapido.nueces_cacao">Nueces Cacao</p>
                             <p *ngIf="analisisRapido.nueces">Nueces</p>
                             <p *ngIf="analisisRapido.cocoa">Cocoa</p>

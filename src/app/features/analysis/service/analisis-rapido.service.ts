@@ -23,7 +23,8 @@ export class AnalisisRapidoService {
     return this.http.get<AnalisisRapido>(`${this.baseUrl}/${id}`);
   }
 
-  updateAnalisis(id: string, data: AnalisisRapido): Observable<AnalisisRapido> {
+  /** Solo se cambian los campos enviados; fragancia/aroma se validan (0–15) solo si vienen. */
+  updateAnalisis(id: string, data: Partial<AnalisisRapido>): Observable<AnalisisRapido> {
     return this.http.put<AnalisisRapido>(`${this.baseUrl}/${id}`, data);
   }
 

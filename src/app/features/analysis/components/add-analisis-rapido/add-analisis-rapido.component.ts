@@ -33,8 +33,8 @@ export class AddAnalisisRapido implements OnInit, OnChanges {
   readonly X = X;
 
   form: Partial<AnalisisRapido> = {
-    fragancia: '',
-    aroma: '',
+    fragancia: null,
+    aroma: null,
     floral: false,
     afrutado: false,
     bayas: false,
@@ -46,10 +46,12 @@ export class AddAnalisisRapido implements OnInit, OnChanges {
     verde_vegetal: false,
     otros: false,
     quimico: false,
-    rancio: false,
     tierra: false,
-    papel: false,
+    madera: false,
     tostado: false,
+    cereal: false,
+    quemado: false,
+    tabaco: false,
     nueces_cacao: false,
     nueces: false,
     cocoa: false,
