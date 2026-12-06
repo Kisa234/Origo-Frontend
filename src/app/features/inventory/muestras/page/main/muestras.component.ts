@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule, AsyncPipe, NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Search, Eye, CheckCircle, EyeOffIcon, Plus, ChevronDown, Pencil } from 'lucide-angular';
+import { LucideAngularModule, Search, Eye, CheckCircle, EyeOffIcon, Plus, ChevronDown, Pencil, History } from 'lucide-angular';
 import { AddMuestraComponent } from '../../components/add-muestra/add-muestra.component';
 import { EditMuestraComponent } from '../../components/edit-muestra/edit-muestra.component';
 import { UserNamePipe } from '../../../../../shared/pipes/user-name-pipe.pipe';
@@ -12,8 +12,18 @@ import { MuestraService } from '../../service/muestra.service';
 import { MuestraConInventario } from '../../../../../shared/models/muestra';
 import { AddInventoryMuestraComponent } from "../../components/add-inventory-muestra/add-inventory-muestra.component";
 import { Router } from '@angular/router';
+import { textoDiasCompletado } from '../../../../../shared/utils/dias.utils';
 
 type FilterKey = 'todas' | 'sin-completar' | 'completadas';
+type FiltroTipo = 'admin' | 'cliente';
+
+/** Filtro de estado por defecto de cada tipo, si el usuario aún no eligió uno. */
+const FILTRO_DEFAULT: Record<FiltroTipo, FilterKey> = {
+  admin: 'todas',
+  cliente: 'sin-completar'
+};
+const FILTRO_STORAGE_PREFIX = 'MUESTRAS-FILTRO-';
+const FILTER_KEYS: FilterKey[] = ['todas', 'sin-completar', 'completadas'];
 
 @Component({
   selector: 'muestras-page',
@@ -34,6 +44,7 @@ export class MuestrasComponent {
   readonly Plus = Plus;
   readonly ChevronDown = ChevronDown;
   readonly Pencil = Pencil;
+  readonly History = History;
 
   muestras: MuestraConInventario[] = [];
   private _muestrasFiltradas: MuestraConInventario[] = [];
@@ -48,8 +59,8 @@ export class MuestrasComponent {
   usuarios: User[] = [];
 
   filterTextMuestras = '';
-  filterMuestra: FilterKey = 'todas';
-  filtroTipo: 'admin' | 'cliente' = 'admin';
+  filtroTipo: FiltroTipo = 'admin';
+  filterMuestra: FilterKey = this.leerFiltroGuardado('admin');
   incluirHistorico = false;
 
   filtersMuestras = [
@@ -139,7 +150,49 @@ export class MuestrasComponent {
 
   aplicarFiltroTab(key: string) {
     this.filterMuestra = key as FilterKey;
+    this.guardarFiltro(this.filtroTipo, this.filterMuestra);
     this.aplicarFiltro();
+  }
+
+  /** En SIN COMPLETAR la columna siempre estaría vacía. */
+  get mostrarFechaCompletado(): boolean {
+    return this.filterMuestra !== 'sin-completar';
+  }
+
+  /** Días calendario entre el ingreso y el completado, para el tooltip. */
+  textoDiasCompletado(m: MuestraConInventario): string {
+    return textoDiasCompletado(m.fecha_registro, m.fecha_completado);
+  }
+
+  openHistoric(m: MuestraConInventario) {
+    this.router.navigate(['/inventory/muestras/historico', m.id_muestra]);
+  }
+
+  /** Cambia Tienda/Clientes y restaura el filtro de estado que el usuario dejó en ese tipo. */
+  setFiltroTipo(tipo: FiltroTipo) {
+    this.filtroTipo = tipo;
+    this.filterMuestra = this.leerFiltroGuardado(tipo);
+    this.aplicarFiltro();
+  }
+
+  private leerFiltroGuardado(tipo: FiltroTipo): FilterKey {
+    try {
+      const guardado = localStorage.getItem(FILTRO_STORAGE_PREFIX + tipo);
+      if (guardado && FILTER_KEYS.includes(guardado as FilterKey)) {
+        return guardado as FilterKey;
+      }
+    } catch {
+      // localStorage no disponible: se usa el default
+    }
+    return FILTRO_DEFAULT[tipo];
+  }
+
+  private guardarFiltro(tipo: FiltroTipo, filtro: FilterKey) {
+    try {
+      localStorage.setItem(FILTRO_STORAGE_PREFIX + tipo, filtro);
+    } catch {
+      // localStorage no disponible: el filtro solo dura mientras la página está abierta
+    }
   }
 
   onSearchChange() {

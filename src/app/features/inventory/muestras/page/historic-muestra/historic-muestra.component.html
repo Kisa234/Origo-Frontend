@@ -1,0 +1,219 @@
+<div class="h-full p-6 bg-[#F9F9F9] overflow-auto">
+  <div class="w-full space-y-6">
+
+    <!-- Breadcrumb -->
+    <div class="text-sm text-gray-500">
+      <a routerLink="/inventory/muestras" class="hover:text-[#B8672E]">Muestras</a>
+      <span class="mx-1">/</span>
+      <span class="text-[#1F1F1F] font-medium">Histórico</span>
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-[#1F1F1F]">Histórico de la Muestra</h1>
+        <p class="text-gray-600">Trazabilidad: ingreso, inventario, completado y envíos</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div *ngIf="muestra" class="grid grid-cols-3 gap-4 text-sm">
+          <div>
+            <p class="text-gray-500">Cliente</p>
+            <p class="font-semibold text-[#1F1F1F]">
+              <ng-container *ngIf="muestra.owned_by_store; else clienteHistorico">FORTUNATO</ng-container>
+              <ng-template #clienteHistorico>{{ muestra.id_user | UserNamePipe | async }}</ng-template>
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-500">Muestra</p>
+            <p class="font-semibold text-[#1F1F1F]">{{ muestra.id_muestra }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500">Fecha de ingreso</p>
+            <p class="font-semibold text-[#1F1F1F]">{{ muestra.fecha_registro | date:'dd/MM/yyyy' }}</p>
+          </div>
+        </div>
+        <button (click)="goBack()"
+          class="px-4 py-2 border border-[#E5E5E5] rounded-lg text-[#1F1F1F] hover:bg-[#F3F2F1] transition flex items-center">
+          <lucide-icon [img]="ArrowLeft" class="w-4 h-4 mr-2" />Volver
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="noEncontrada" class="bg-white border border-[#E5E5E5] rounded-lg p-10 text-center text-gray-500">
+      No se encontró la muestra {{ muestraId }}.
+    </div>
+
+    <!-- BLOQUE 1: Resumen + Inventarios -->
+    <section *ngIf="muestra" class="bg-white border border-[#E5E5E5] rounded-lg shadow-sm overflow-hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-7 border-b border-[#E5E5E5]">
+        <div class="px-4 py-3 border-b sm:border-b xl:border-b-0 xl:border-r border-[#E5E5E5]">
+          <p class="text-[11px] uppercase text-gray-500">Nombre</p>
+          <p class="mt-1 font-semibold text-[#1F1F1F]">{{ muestra.nombre_muestra || 'N/A' }}</p>
+        </div>
+
+        <div class="px-4 py-3 border-b sm:border-b xl:border-b-0 xl:border-r border-[#E5E5E5]">
+          <p class="text-[11px] uppercase text-gray-500">Peso Inicial</p>
+          <p class="mt-1 font-semibold text-[#1F1F1F]">{{ muestra.peso | number:'1.0-2' }} gr</p>
+        </div>
+
+        <div class="px-4 py-3 border-b sm:border-b xl:border-b-0 xl:border-r border-[#E5E5E5]">
+          <p class="text-[11px] uppercase text-gray-500">Proceso</p>
+          <p class="mt-1 font-semibold text-[#1F1F1F]">{{ muestra.proceso || 'N/A' }}</p>
+        </div>
+
+        <div class="px-4 py-3 border-b sm:border-b xl:border-b-0 xl:border-r border-[#E5E5E5]">
+          <p class="text-[11px] uppercase text-gray-500">Productor</p>
+          <p class="mt-1 font-semibold text-[#1F1F1F]">{{ muestra.productor || 'N/A' }}</p>
+        </div>
+
+        <div class="px-4 py-3 border-b sm:border-b xl:border-b-0 xl:border-r border-[#E5E5E5]">
+          <p class="text-[11px] uppercase text-gray-500">Distrito</p>
+          <p class="mt-1 font-semibold text-[#1F1F1F]">{{ muestra.distrito || 'N/A' }}</p>
+        </div>
+
+        <div class="px-4 py-3 border-b sm:border-b xl:border-b-0 xl:border-r border-[#E5E5E5]">
+          <p class="text-[11px] uppercase text-gray-500">Variedades</p>
+          <p class="mt-1 font-semibold text-[#1F1F1F]">{{ variedades }}</p>
+        </div>
+
+        <div class="px-4 py-3">
+          <p class="text-[11px] uppercase text-gray-500">Estado</p>
+          <p class="mt-1 font-semibold"
+            [ngClass]="muestra.eliminado ? 'text-red-600' : (muestra.completado ? 'text-green-700' : 'text-yellow-700')">
+            {{ muestra.eliminado ? 'Eliminada' : (muestra.completado ? 'Completada' : 'Pendiente') }}
+          </p>
+          <p *ngIf="muestra.completado && muestra.fecha_completado" class="text-xs text-gray-500 mt-1">
+            {{ muestra.fecha_completado | date:'dd/MM/yyyy' }}
+            <ng-container *ngIf="muestra.completado_por_id"> · {{ muestra.completado_por_id | UserNamePipe | async }}</ng-container>
+          </p>
+          <p *ngIf="diasCompletado" class="text-xs text-gray-500">{{ diasCompletado }}</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full table-auto">
+          <thead class="bg-[#F9F9F9] border-b border-[#E5E5E5]">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Almacén</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Peso</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-[#E5E5E5]">
+            <tr *ngFor="let inv of muestra.inventarioMuestras">
+              <td class="px-6 py-4 text-sm font-medium text-[#1F1F1F]">{{ inv.almacen?.nombre || 'N/A' }}</td>
+              <td class="px-6 py-4 text-sm text-gray-700">{{ inv.peso | number:'1.0-2' }} gr</td>
+            </tr>
+
+            <tr *ngIf="!muestra.inventarioMuestras.length">
+              <td colspan="2" class="px-6 py-8 text-center text-sm text-gray-500">
+                No hay inventarios asignados para esta muestra.
+              </td>
+            </tr>
+          </tbody>
+
+          <tfoot *ngIf="muestra.inventarioMuestras.length" class="bg-[#F9F9F9] border-t border-[#E5E5E5]">
+            <tr>
+              <td class="px-6 py-4 text-sm font-semibold text-[#1F1F1F]">Peso total</td>
+              <td class="px-6 py-4 text-sm font-semibold text-[#1F1F1F]">{{ pesoTotalInventarios | number:'1.0-2' }} gr</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- BLOQUE 2: Actividad -->
+    <section class="bg-white border border-[#E5E5E5] rounded-lg shadow-sm overflow-hidden">
+      <div
+        class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between px-4 py-3 bg-[#F9F9F9] border-b border-[#E5E5E5]">
+        <div>
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Actividad de la Muestra</h2>
+          <span class="text-sm text-gray-500">
+            {{ registrosFiltrados.length || 0 }} registro{{ (registrosFiltrados.length || 0) === 1 ? '' : 's' }}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <label class="text-sm text-gray-600">Tipo</label>
+          <select [(ngModel)]="filtroTipo" (ngModelChange)="onFiltroChange()"
+            class="h-10 rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm text-[#1F1F1F] focus:outline-none focus:ring-2 focus:ring-[#B8672E]">
+            <option value="TODOS">Todos</option>
+            <option value="MUESTRA">Muestra</option>
+            <option value="HISTORIAL">Historial</option>
+            <option value="ENVIO">Envíos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full table-auto">
+          <thead class="bg-[#F9F9F9] border-b border-[#E5E5E5]">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Tipo</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Acción</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Comentario</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Usuario</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Fecha</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-[#E5E5E5]">
+            <tr *ngFor="let r of registrosPaginados">
+              <td class="px-6 py-4 text-sm">
+                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium" [ngClass]="{
+                  'bg-green-50 text-green-700 border border-green-200': r.tipo === 'MUESTRA',
+                  'bg-blue-50 text-blue-700 border border-blue-200': r.tipo === 'HISTORIAL',
+                  'bg-[#FFF8F0] text-[#8A5A2B] border border-[#F0DFC8]': r.tipo === 'ENVIO',
+                }">
+                  {{ r.tipo }}
+                </span>
+              </td>
+
+              <td class="px-6 py-4 text-sm font-medium text-[#1F1F1F] whitespace-nowrap">{{ r.accion }}</td>
+              <td class="px-6 py-4 text-sm text-gray-700">{{ r.comentario }}</td>
+              <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
+                {{ r.usuario ? (r.usuario | UserNamePipe | async) : '—' }}
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">{{ r.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+
+              <td class="px-6 py-4">
+                <button *ngIf="r.tipo === 'HISTORIAL'" (click)="openRegistroHistorial(r)"
+                  class="text-gray-500 hover:text-[#B8672E]" title="Ver detalle">
+                  <lucide-icon [img]="Eye" class="w-4 h-4" />
+                </button>
+                <button *ngIf="r.tipo === 'ENVIO'" (click)="openEnvio(r)" class="text-gray-500 hover:text-[#B8672E]"
+                  title="Ver envío">
+                  <lucide-icon [img]="Truck" class="w-4 h-4" />
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="!registrosPaginados.length">
+              <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500">
+                No hay registros para el filtro seleccionado.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between px-4 py-3 border-t border-[#E5E5E5] bg-white">
+        <p class="text-sm text-gray-500">Página {{ page }} de {{ totalPages }}</p>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="prevPage()" [disabled]="page === 1"
+            class="h-9 px-4 rounded-lg border border-[#E5E5E5] text-sm text-gray-700 hover:bg-[#F3F2F1] disabled:opacity-50 disabled:cursor-not-allowed">
+            Anterior
+          </button>
+          <button type="button" (click)="nextPage()" [disabled]="page === totalPages"
+            class="h-9 px-4 rounded-lg border border-[#E5E5E5] text-sm text-gray-700 hover:bg-[#F3F2F1] disabled:opacity-50 disabled:cursor-not-allowed">
+            Siguiente
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

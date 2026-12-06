@@ -16,6 +16,8 @@ export interface Muestra {
   anio_cosecha?: number | null;
   fecha_registro: Date;
   completado: boolean;
+  fecha_completado?: Date | null;
+  completado_por_id?: string | null;
   eliminado: boolean;
   id_user?: string;
   id_analisis?: string;
@@ -40,6 +42,8 @@ export interface MuestraConInventario {
   anio_cosecha?: number | null;
   fecha_registro: string;
   completado: boolean;
+  fecha_completado?: string | null;
+  completado_por_id?: string | null;
   eliminado: boolean;
   id_user: string;
   id_analisis: string;

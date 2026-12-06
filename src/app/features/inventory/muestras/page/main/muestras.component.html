@@ -29,18 +29,19 @@
 
       <!-- Filtros de tipo (Tienda / Clientes) + histórico + estado -->
       <div class="flex flex-wrap items-center gap-3 mb-4">
-        <button (click)="filtroTipo = 'admin'" [class]="filtroTipo === 'admin'
+        <button (click)="setFiltroTipo('admin')" [class]="filtroTipo === 'admin'
     ? 'px-4 py-1.5 rounded-full text-sm font-medium bg-[#B8672E] text-white'
     : 'px-4 py-1.5 rounded-full text-sm font-medium bg-[#E5E5E5] text-gray-600 hover:bg-gray-300'">
           Tienda
         </button>
-        <button (click)="filtroTipo = 'cliente'" [class]="filtroTipo === 'cliente'
+        <button (click)="setFiltroTipo('cliente')" [class]="filtroTipo === 'cliente'
     ? 'px-4 py-1.5 rounded-full text-sm font-medium bg-[#B8672E] text-white'
     : 'px-4 py-1.5 rounded-full text-sm font-medium bg-[#E5E5E5] text-gray-600 hover:bg-gray-300'">
           Clientes
         </button>
 
-        <label class="flex items-center gap-2 cursor-pointer select-none">
+        <label class="flex items-center gap-2 cursor-pointer select-none"
+          title="Muestra también las muestras completadas y las eliminadas (inactivas)">
           <input type="checkbox" [checked]="incluirHistorico" (change)="toggleHistorico()"
             class="w-4 h-4 accent-[#B8672E]" />
           <span class="text-sm text-gray-600">Incluir histórico (inactivos)</span>
@@ -75,7 +76,8 @@
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Peso (Gr)</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Variedades</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Proceso</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Fecha</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Fecha de ingreso</th>
+            <th *ngIf="mostrarFechaCompletado" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Fecha de completado</th>
             <th class="px-6 py-3 text-right text-xs font-medium text-gray-600 uppercase">Acciones</th>
           </tr>
         </thead>
@@ -157,16 +159,28 @@
 
             <td class="px-6 py-4 text-sm text-gray-700">{{ m.fecha_registro | date:'dd/MM/yyyy' }}</td>
 
+            <td *ngIf="mostrarFechaCompletado" class="px-6 py-4 text-sm text-gray-700">
+              <span *ngIf="m.completado && m.fecha_completado; else sinFechaCompletado"
+                class="cursor-help underline decoration-dotted underline-offset-2"
+                [title]="textoDiasCompletado(m)">
+                {{ m.fecha_completado | date:'dd/MM/yyyy' }}
+              </span>
+              <ng-template #sinFechaCompletado>—</ng-template>
+            </td>
+
             <td class="px-6 py-4 text-right text-sm space-x-2 whitespace-nowrap">
               <button (click)="onReport(m)" class="text-gray-500 hover:text-gray-700" title="Ver reporte">
                 <lucide-icon [img]="m.id_analisis ? Eye : EyeOff"
                   [class]="m.id_analisis ? 'w-5 h-5' : 'w-5 h-5 text-red-500'"></lucide-icon>
               </button>
+              <button (click)="openHistoric(m)" class="text-gray-500 hover:text-gray-700" title="Ver histórico">
+                <lucide-icon [img]="History" class="w-5 h-5"></lucide-icon>
+              </button>
               <button *ngIf="!m.eliminado" (click)="onEdit(m)" class="text-gray-500 hover:text-[#B8672E]"
                 title="Editar muestra">
                 <lucide-icon [img]="Pencil" class="w-5 h-5"></lucide-icon>
               </button>
-              <button *ngIf="!m.completado" (click)="onComplete(m)" class="text-gray-500 hover:text-green-600"
+              <button *ngIf="!m.completado && !m.eliminado" (click)="onComplete(m)" class="text-gray-500 hover:text-green-600"
                 title="Marcar como completa">
                 <lucide-icon [img]="CheckCircle" class="w-5 h-5"></lucide-icon>
               </button>

@@ -148,7 +148,13 @@ export const appRoutes: Routes = [
           { path: 'muestras' ,
             children: [
               {path: '', component: MuestrasComponent},
-              {path: 'reporte/:id', component: ReportMuestraComponent}
+              {path: 'reporte/:id', component: ReportMuestraComponent},
+              {
+                path: 'historico/:id',
+                loadComponent: () =>
+                  import('./features/inventory/muestras/page/historic-muestra/historic-muestra.component')
+                    .then(m => m.HistoricMuestraComponent)
+              }
             ]
           },
           { path: 'lotes-verdes', component: LoteVerdeComponent },
