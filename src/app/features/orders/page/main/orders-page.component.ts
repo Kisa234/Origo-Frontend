@@ -2,7 +2,7 @@ import { CommonModule, DatePipe, NgClass, NgFor } from '@angular/common';
 import { Router } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Check, Edit2, Eye, Factory, LucideAngularModule, PackageCheck, Plus, Trash2 } from 'lucide-angular';
+import { Check, Edit2, Eye, Factory, LucideAngularModule, PackageCheck, PackageOpen, Plus, Trash2 } from 'lucide-angular';
 import { forkJoin } from 'rxjs';
 import { UserNamePipe } from '../../../../shared/pipes/user-name-pipe.pipe';
 import { Pedido } from '../../../../shared/models/pedido';
@@ -10,7 +10,10 @@ import { PedidoService } from '../../service/orders.service';
 import { PaqueteService } from '../../../envios/service/paquete.service';
 import { UiService } from '../../../../shared/services/ui.service';
 
-type TabPedidos = 'pendientes' | 'completados';
+type TabPedidos = 'pendientes' | 'porSeparar' | 'completados';
+
+/** Tipos de pedido que se separan físicamente (el backend solo acepta estos en /separar). */
+const TIPOS_SEPARABLES = ['venta verde', 'tostado verde'];
 
 @Component({
   selector: 'app-orders-page',
@@ -34,10 +37,12 @@ export class OrdersPage implements OnInit {
   readonly Check = Check;
   readonly Factory = Factory;
   readonly PackageCheck = PackageCheck;
+  readonly PackageOpen = PackageOpen;
 
   activeTab: TabPedidos = 'pendientes';
 
   pedidosPendientes: Pedido[] = [];
+  pedidosPorSeparar: Pedido[] = [];
   pedidosCompletados: Pedido[] = [];
   filteredPedidos: Pedido[] = [];
 
@@ -62,21 +67,26 @@ export class OrdersPage implements OnInit {
   getData() {
     forkJoin({
       pendientes: this.pedidoSvc.getPedidosByEstado('Pendiente'),
+      porSeparar: this.pedidoSvc.getPedidosNoSeparados(),
       completados: this.pedidoSvc.getPedidosByEstado('Completado')
     }).subscribe({
-      next: ({ pendientes, completados }) => {
-        this.pedidosPendientes = pendientes
-          .filter(p => (p.tipo_pedido || '').toLowerCase() !== 'orden tueste')
-          .sort((a, b) => new Date(b.fecha_registro).getTime() - new Date(a.fecha_registro).getTime());
-
-        this.pedidosCompletados = completados
-          .filter(p => (p.tipo_pedido || '').toLowerCase() !== 'orden tueste')
-          .sort((a, b) => new Date(b.fecha_registro).getTime() - new Date(a.fecha_registro).getTime());
+      next: ({ pendientes, porSeparar, completados }) => {
+        this.pedidosPendientes = this.prepararLista(pendientes);
+        // Solo pedidos de lote (Venta Verde / Tostado Verde) ya completados y aún sin separar.
+        this.pedidosPorSeparar = this.prepararLista(porSeparar).filter(p => this.puedeSeparar(p));
+        this.pedidosCompletados = this.prepararLista(completados);
 
         this.applyFilters();
       },
       error: (err) => console.error('Error cargando pedidos:', err)
     });
+  }
+
+  /** Quita las órdenes de tueste y ordena del más reciente al más antiguo. */
+  private prepararLista(pedidos: Pedido[]): Pedido[] {
+    return pedidos
+      .filter(p => (p.tipo_pedido || '').toLowerCase() !== 'orden tueste')
+      .sort((a, b) => new Date(b.fecha_registro).getTime() - new Date(a.fecha_registro).getTime());
   }
 
   setTab(tab: TabPedidos) {
@@ -86,7 +96,26 @@ export class OrdersPage implements OnInit {
   }
 
   get pedidosBase(): Pedido[] {
-    return this.activeTab === 'pendientes' ? this.pedidosPendientes : this.pedidosCompletados;
+    switch (this.activeTab) {
+      case 'porSeparar': return this.pedidosPorSeparar;
+      case 'completados': return this.pedidosCompletados;
+      default: return this.pedidosPendientes;
+    }
+  }
+
+  get emptyLabel(): string {
+    switch (this.activeTab) {
+      case 'porSeparar': return 'por separar';
+      case 'completados': return 'completados';
+      default: return 'pendientes';
+    }
+  }
+
+  /** Solo pedidos de lote (Venta Verde / Tostado Verde) completados que aún no se separaron. */
+  puedeSeparar(p: Pedido): boolean {
+    return TIPOS_SEPARABLES.includes((p.tipo_pedido || '').toLowerCase())
+      && (p.estado_pedido || '').toLowerCase() === 'completado'
+      && p.separado !== true;
   }
 
   // ---------- Navegación ----------
@@ -141,6 +170,28 @@ export class OrdersPage implements OnInit {
         },
         error: (err) => {
           const msg = err?.error?.error || 'No se pudo completar el pedido.';
+          this.uiSvc.alert('error', 'Error', msg);
+        }
+      });
+    });
+  }
+
+  separar(p: Pedido) {
+    this.uiSvc.confirm({
+      title: 'Separar Pedido',
+      message: '¿Confirma que el café de este pedido ya fue separado físicamente?',
+      confirmText: 'Separar',
+      cancelText: 'Cancelar'
+    }).then((ok) => {
+      if (!ok) return;
+
+      this.pedidoSvc.separarPedido(p.id_pedido).subscribe({
+        next: () => {
+          this.uiSvc.alert('success', 'Éxito', 'Pedido marcado como separado');
+          this.getData();
+        },
+        error: (err) => {
+          const msg = err?.error?.error || 'No se pudo separar el pedido.';
           this.uiSvc.alert('error', 'Error', msg);
         }
       });

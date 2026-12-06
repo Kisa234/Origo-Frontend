@@ -35,6 +35,11 @@ export interface Pedido {
   creado_por_id?: string;
   completado_por_id?: string;
   fecha_completado?: Date;
+
+  // Separado físico (solo Venta Verde / Tostado Verde). null = nunca se marcó.
+  separado?: boolean | null;
+  fecha_separado?: Date | null;
+  separado_por_id?: string | null;
 }
 
 export interface PedidoConLote extends Pedido {

@@ -30,6 +30,16 @@ export class PedidoService {
     return this.http.put<Pedido>(`${this.base}/completar/${id}`, {});
   }
 
+  /** Marcar un pedido de verde como separado físicamente (sin body; fecha y responsable los pone el servidor) */
+  separarPedido(id: string): Observable<Pedido> {
+    return this.http.put<Pedido>(`${this.base}/separar/${id}`, {});
+  }
+
+  /** Pedidos de verde pendientes de separar (separado false o null) */
+  getPedidosNoSeparados(): Observable<Pedido[]> {
+    return this.http.get<Pedido[]>(`${this.base}/no-separados`);
+  }
+
   /** Actualizar un pedido existente */
   updatePedido(id: string, data: Partial<Pedido>): Observable<Pedido> {
     return this.http.put<Pedido>(`${this.base}/${id}`, data);

@@ -446,6 +446,16 @@
               {{ model.fecha_completado ? (model.fecha_completado | date:'dd/MM/yyyy HH:mm') : 'N/A' }}
             </p>
           </div>
+          <div>
+            <p class="text-gray-500 text-xs">Separado por</p>
+            <p class="text-[#1F1F1F]">{{ (model.separado_por_id | UserNamePipe | async) || 'N/A' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Fecha separado</p>
+            <p class="text-[#1F1F1F]">
+              {{ model.fecha_separado ? (model.fecha_separado | date:'dd/MM/yyyy HH:mm') : 'N/A' }}
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -47,6 +47,16 @@
         </span>
       </button>
 
+      <button (click)="setTab('porSeparar')" class="py-4 mr-6 text-sm font-medium border-b-2 transition" [ngClass]="activeTab === 'porSeparar'
+          ? 'border-[#B8672E] text-[#B8672E]'
+          : 'border-transparent text-gray-500 hover:text-gray-700'">
+        Por separar
+        <span class="ml-2 px-2 py-0.5 rounded-full text-xs"
+          [ngClass]="activeTab === 'porSeparar' ? 'bg-[#B8672E] text-white' : 'bg-[#F4F4F4] text-gray-600'">
+          {{ pedidosPorSeparar.length }}
+        </span>
+      </button>
+
       <button (click)="setTab('completados')" class="py-4 text-sm font-medium border-b-2 transition" [ngClass]="activeTab === 'completados'
           ? 'border-[#B8672E] text-[#B8672E]'
           : 'border-transparent text-gray-500 hover:text-gray-700'">
@@ -134,12 +144,17 @@
                   <lucide-icon [img]="Check" class="w-5 h-5" />
                 </button>
               </ng-container>
+
+              <button *ngIf="activeTab === 'porSeparar' && puedeSeparar(p)" (click)="separar(p)"
+                class="text-gray-500 hover:text-blue-600" title="Separar">
+                <lucide-icon [img]="PackageOpen" class="w-5 h-5" />
+              </button>
             </td>
           </tr>
 
           <tr *ngIf="paginatedPedidos.length === 0">
             <td colspan="7" class="px-4 py-10 text-center text-gray-500">
-              No hay pedidos {{ activeTab === 'pendientes' ? 'pendientes' : 'completados' }} para mostrar.
+              No hay pedidos {{ emptyLabel }} para mostrar.
             </td>
           </tr>
         </tbody>
