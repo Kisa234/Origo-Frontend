@@ -289,6 +289,31 @@ export const appRoutes: Routes = [
         ]
       },
       {
+        path: 'devoluciones',
+        canActivate: [permissionGuard],
+        data: { permissions: ['inventario.lotes-tostados.read'] },
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/devoluciones/page/main/devoluciones-page.component')
+                .then(m => m.DevolucionesPage)
+          },
+          {
+            path: 'nueva',
+            loadComponent: () =>
+              import('./features/devoluciones/page/devolucion-form/devolucion-form-page.component')
+                .then(m => m.DevolucionFormPage)
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/devoluciones/page/view-devolucion/view-devolucion.page')
+                .then(m => m.ViewDevolucionPage)
+          }
+        ]
+      },
+      {
         path: 'roasts',
         component: RoastComponent,
         canActivate: [permissionGuard],

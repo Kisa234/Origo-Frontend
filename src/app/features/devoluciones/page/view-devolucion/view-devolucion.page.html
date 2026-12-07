@@ -1,0 +1,211 @@
+<div class="h-full p-6 bg-[#F9F9F9] overflow-auto">
+
+  <!-- Breadcrumb -->
+  <div class="text-sm text-gray-500 mb-1">
+    <a routerLink="/devoluciones" class="hover:text-[#B8672E]">Devoluciones</a>
+    <span class="mx-1">/</span>
+    <span class="text-[#1F1F1F] font-medium">Detalle</span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-[#1F1F1F]">Detalle de Devolución</h1>
+      <p class="text-gray-600" *ngIf="devolucion">
+        {{ devolucion.fecha | date:'dd/MM/yyyy HH:mm' }} · {{ devolucion.cliente_nombre || 'Cliente' }}
+      </p>
+    </div>
+    <button (click)="goBack()"
+      class="px-4 py-2 border border-[#E5E5E5] rounded-lg text-[#1F1F1F] hover:bg-[#F3F2F1] transition flex items-center">
+      <lucide-icon [img]="ArrowLeft" class="w-5 h-5 mr-2" />Volver
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="text-center text-gray-500 py-10">Cargando...</div>
+
+  <ng-container *ngIf="devolucion as d">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- COLUMNA IZQUIERDA -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Lo devuelto -->
+        <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Lo Devuelto</h2>
+
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p class="text-gray-500 text-xs">Lote devuelto (cliente)</p>
+              <a [routerLink]="['/inventory/lotes-tostados/historico', d.id_entidad_devuelta]"
+                class="text-[#B8672E] hover:underline font-medium">{{ d.id_entidad_devuelta }}</a>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Almacén de origen</p>
+              <p class="text-[#1F1F1F]">{{ getAlmacenNombre(d.id_almacen_origen) }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Lote nuevo (tienda)</p>
+              <a *ngIf="d.id_entidad_destino; else sinDestino"
+                [routerLink]="['/inventory/lotes-tostados/historico', d.id_entidad_destino]"
+                class="text-[#B8672E] hover:underline font-medium">{{ d.id_entidad_destino }}</a>
+              <ng-template #sinDestino><p class="text-[#1F1F1F]">—</p></ng-template>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Almacén de destino</p>
+              <p class="text-[#1F1F1F]">{{ getAlmacenNombre(d.id_almacen_destino) }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Cantidad devuelta</p>
+              <p class="text-[#1F1F1F] font-medium">{{ d.cantidad | number:'1.0-0' }} gr</p>
+            </div>
+            <div class="col-span-2">
+              <p class="text-gray-500 text-xs">Motivo</p>
+              <p class="text-[#1F1F1F] whitespace-pre-line">{{ d.motivo }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reposición -->
+        <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Reposición de Verde</h2>
+
+          <p *ngIf="!d.con_reposicion" class="text-sm text-gray-500">Esta devolución no tuvo reposición.</p>
+
+          <div *ngIf="d.con_reposicion" class="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p class="text-gray-500 text-xs">Lote de origen (tienda)</p>
+              <a *ngIf="d.id_origen_reposicion"
+                [routerLink]="['/inventory/lotes-verdes/historico', d.id_origen_reposicion]"
+                class="text-[#B8672E] hover:underline font-medium">{{ d.id_origen_reposicion }}</a>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Lote del cliente</p>
+              <a *ngIf="d.id_reposicion"
+                [routerLink]="['/inventory/lotes-verdes/historico', d.id_reposicion]"
+                class="text-[#B8672E] hover:underline font-medium">{{ d.id_reposicion }}</a>
+              <span *ngIf="loteExistente !== null" class="ml-2 px-2 py-0.5 rounded-full text-xs"
+                [ngClass]="loteExistente ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'"
+                [title]="loteExistente ? 'El café verde se agregó al lote del cliente; si estaba eliminado, se reactivó' : 'Se creó un lote nuevo para el cliente'">
+                {{ loteExistente ? 'Agregado al lote' : 'Lote nuevo' }}
+              </span>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Cantidad repuesta</p>
+              <p class="text-[#1F1F1F] font-medium">{{ d.cantidad_reposicion | number:'1.0-0' }} gr</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Almacén</p>
+              <p class="text-[#1F1F1F]">{{ getAlmacenNombre(d.id_almacen_reposicion) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial -->
+        <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Historial</h2>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-[#E5E5E5] text-sm">
+              <thead class="bg-[#F9F9F9]">
+                <tr>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Fecha</th>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Entidad</th>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Comentario</th>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Usuario</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E5E5E5]">
+                <tr *ngFor="let h of d.historiales">
+                  <td class="px-3 py-2 text-gray-600 whitespace-nowrap">{{ h.fecha_registro | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="px-3 py-2 whitespace-nowrap">
+                    <a *ngIf="historicoLink(h.entidad, h.id_entidad) as link; else entidadTexto" [routerLink]="link"
+                      class="text-[#B8672E] hover:underline">{{ h.id_entidad }}</a>
+                    <ng-template #entidadTexto>{{ h.id_entidad }}</ng-template>
+                    <p class="text-xs text-gray-400">{{ h.entidad }}</p>
+                  </td>
+                  <td class="px-3 py-2 text-gray-700">{{ h.comentario || '—' }}</td>
+                  <td class="px-3 py-2 text-gray-600 whitespace-nowrap">{{ h.id_user | UserNamePipe | async }}</td>
+                </tr>
+                <tr *ngIf="d.historiales.length === 0">
+                  <td colspan="4" class="px-3 py-6 text-center text-gray-400">Sin historial.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Movimientos -->
+        <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Movimientos de Almacén</h2>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-[#E5E5E5] text-sm">
+              <thead class="bg-[#F9F9F9]">
+                <tr>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Fecha</th>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Tipo</th>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">De → A</th>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Almacén</th>
+                  <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">Cantidad (gr)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E5E5E5]">
+                <tr *ngFor="let m of d.movimientos">
+                  <td class="px-3 py-2 text-gray-600 whitespace-nowrap">{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="px-3 py-2 whitespace-nowrap">
+                    {{ m.tipo }}
+                    <p class="text-xs text-gray-400">{{ m.entidad }}</p>
+                  </td>
+                  <td class="px-3 py-2 text-gray-700 whitespace-nowrap">
+                    {{ m.id_entidad_primario }} → {{ m.id_entidad_secundario || '—' }}
+                  </td>
+                  <td class="px-3 py-2 text-gray-700 whitespace-nowrap">
+                    {{ getAlmacenNombre(m.id_almacen_origen) }} → {{ getAlmacenNombre(m.id_almacen_destino) }}
+                  </td>
+                  <td class="px-3 py-2 text-gray-700">{{ m.cantidad | number:'1.0-0' }}</td>
+                </tr>
+                <tr *ngIf="d.movimientos.length === 0">
+                  <td colspan="5" class="px-3 py-6 text-center text-gray-400">Sin movimientos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Registro</h2>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <p class="text-gray-500 text-xs">Tipo</p>
+              <p class="text-[#1F1F1F]">{{ d.tipo === 'LOTE_TOSTADO' ? 'Lote tostado' : d.tipo }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Cliente</p>
+              <p class="text-[#1F1F1F]">{{ d.cliente_nombre || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Registrado por</p>
+              <p class="text-[#1F1F1F]">{{ d.registrado_por_nombre || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Fecha</p>
+              <p class="text-[#1F1F1F]">{{ d.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">Reposición</p>
+              <p class="text-[#1F1F1F]">{{ d.con_reposicion ? 'Sí' : 'No' }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs">ID</p>
+              <p class="text-gray-400 text-xs break-all">{{ d.id_devolucion }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,138 @@
+<div class="h-full p-6 bg-[#F9F9F9] overflow-auto">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-5">
+    <div>
+      <h1 class="text-2xl font-bold text-[#1F1F1F]">Devoluciones</h1>
+      <p class="text-gray-600">Devoluciones de lotes tostados de clientes, con reposición opcional de café verde</p>
+    </div>
+
+    <div class="flex space-x-3">
+      <button
+        class="flex items-center bg-[#B8672E] text-white px-4 py-2 rounded-lg shadow hover:bg-[#A67C52] transition"
+        (click)="openAdd()">
+        <lucide-icon [img]="Plus" class="w-5 h-5 mr-2" />
+        Registrar Devolución
+      </button>
+    </div>
+  </div>
+
+  <!-- CARD PRINCIPAL -->
+  <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm">
+
+    <!-- Filtros -->
+    <div class="p-6 pb-0">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-4">
+        <p class="text-sm text-gray-500">
+          Mostrando {{ paginatedDevoluciones.length }} de {{ totalDevoluciones }} devoluciones
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()"
+            placeholder="Buscar por lote, cliente o motivo..."
+            class="border border-[#E5E5E5] rounded-lg px-4 py-2 text-sm bg-white text-gray-700 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#B8672E]" />
+
+          <input type="date" [(ngModel)]="desde" (ngModelChange)="applyFilters()" title="Desde"
+            class="border border-[#E5E5E5] rounded-lg px-4 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#B8672E]" />
+
+          <input type="date" [(ngModel)]="hasta" (ngModelChange)="applyFilters()" title="Hasta"
+            class="border border-[#E5E5E5] rounded-lg px-4 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#B8672E]" />
+
+          <select [(ngModel)]="filtroReposicion" (ngModelChange)="applyFilters()"
+            class="border border-[#E5E5E5] rounded-lg px-4 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#B8672E]">
+            <option value="">Con y sin reposición</option>
+            <option value="con">Con reposición</option>
+            <option value="sin">Sin reposición</option>
+          </select>
+
+          <button (click)="clearFilters()"
+            class="px-4 py-2 rounded-lg border border-[#E5E5E5] text-sm bg-white text-gray-700 hover:bg-[#F4F4F4]">
+            Limpiar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="overflow-x-auto px-6">
+      <table class="min-w-full table-auto divide-y divide-[#E5E5E5]">
+        <thead class="bg-[#F9F9F9]">
+          <tr>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Fecha</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Cliente</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Lote Devuelto</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Cantidad (gr)</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Lote Tienda</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Reposición</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Motivo</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Registrado por</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-600 uppercase">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody class="bg-white divide-y divide-[#E5E5E5]">
+          <tr *ngFor="let d of paginatedDevoluciones" class="hover:bg-[#FCFCFC] transition">
+            <td class="px-4 py-4 text-sm text-gray-700">{{ d.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="px-4 py-4 text-sm text-gray-700">{{ d.cliente_nombre || '—' }}</td>
+            <td class="px-4 py-4 text-sm text-gray-700 font-medium">{{ d.id_entidad_devuelta }}</td>
+            <td class="px-4 py-4 text-sm text-gray-700">{{ d.cantidad | number:'1.0-0' }}</td>
+            <td class="px-4 py-4 text-sm text-gray-700">{{ d.id_entidad_destino || '—' }}</td>
+            <td class="px-4 py-4 text-sm">
+              <span *ngIf="d.con_reposicion; else sinReposicion"
+                class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                {{ d.cantidad_reposicion | number:'1.0-0' }} gr
+              </span>
+              <ng-template #sinReposicion>
+                <span class="px-2 py-1 rounded-full text-xs font-medium bg-[#F4F4F4] text-gray-600">No</span>
+              </ng-template>
+            </td>
+            <td class="px-4 py-4 text-sm text-gray-700 max-w-[16rem] truncate" [title]="d.motivo">{{ d.motivo }}</td>
+            <td class="px-4 py-4 text-sm text-gray-700">{{ d.registrado_por_nombre || '—' }}</td>
+            <td class="px-4 py-4 text-right text-sm">
+              <button (click)="view(d)" class="text-gray-500 hover:text-[#B8672E]" title="Ver">
+                <lucide-icon [img]="Eye" class="w-5 h-5" />
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && paginatedDevoluciones.length === 0">
+            <td colspan="9" class="px-4 py-10 text-center text-gray-500">
+              No hay devoluciones para mostrar.
+            </td>
+          </tr>
+          <tr *ngIf="loading">
+            <td colspan="9" class="px-4 py-10 text-center text-gray-500">Cargando...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginador -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 p-6 pt-4">
+      <div class="text-sm text-gray-500">
+        Página {{ currentPage }} de {{ totalPages }}
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button (click)="goToPreviousPage()" [disabled]="currentPage === 1"
+          class="px-4 py-2 rounded-lg border border-[#E5E5E5] text-sm bg-white text-gray-700 hover:bg-[#F4F4F4] disabled:opacity-50 disabled:cursor-not-allowed">
+          Anterior
+        </button>
+
+        <div class="flex items-center gap-1">
+          <button *ngFor="let page of visiblePages" (click)="goToPage(page)"
+            class="w-9 h-9 rounded-lg text-sm border transition" [ngClass]="page === currentPage
+              ? 'bg-[#B8672E] text-white border-[#B8672E]'
+              : 'bg-white text-gray-700 border-[#E5E5E5] hover:bg-[#F4F4F4]'">
+            {{ page }}
+          </button>
+        </div>
+
+        <button (click)="goToNextPage()" [disabled]="currentPage === totalPages || totalPages === 0"
+          class="px-4 py-2 rounded-lg border border-[#E5E5E5] text-sm bg-white text-gray-700 hover:bg-[#F4F4F4] disabled:opacity-50 disabled:cursor-not-allowed">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

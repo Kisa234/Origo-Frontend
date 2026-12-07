@@ -13,7 +13,8 @@ import {
   Gift,
   Calculator,
   ChevronDown,
-  ChevronLeft
+  ChevronLeft,
+  Undo2
 } from 'lucide-angular';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../../features/auth/service/auth.service';
@@ -160,6 +161,13 @@ export class SidebarComponent {
           permissions: 'pedidos.read'
         },
       ]
+    },
+    {
+      type: 'link',
+      label: 'Devoluciones',
+      path: '/devoluciones',
+      icon: Undo2,
+      permissions: 'inventario.lotes-tostados.read'
     },
     {
       type: 'group',

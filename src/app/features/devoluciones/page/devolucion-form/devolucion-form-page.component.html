@@ -1,0 +1,201 @@
+<div class="h-full p-6 bg-[#F9F9F9] overflow-auto">
+
+  <!-- Breadcrumb -->
+  <div class="text-sm text-gray-500 mb-1">
+    <a routerLink="/devoluciones" class="hover:text-[#B8672E]">Devoluciones</a>
+    <span class="mx-1">/</span>
+    <span class="text-[#1F1F1F] font-medium">Registrar Devolución</span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-[#1F1F1F]">Registrar Devolución</h1>
+      <p class="text-gray-600">El tostado devuelto pasa al inventario de la tienda. Opcionalmente se repone café verde al cliente.</p>
+    </div>
+    <div class="flex space-x-3">
+      <button (click)="onCancel()"
+        class="px-4 py-2 border border-[#E5E5E5] rounded-lg text-[#1F1F1F] hover:bg-[#F3F2F1] transition flex items-center">
+        Cancelar
+      </button>
+      <button (click)="onSave()" [disabled]="saving || loading"
+        class="px-4 py-2 bg-[#B8672E] text-white rounded-lg hover:bg-[#A67C52] transition flex items-center disabled:opacity-50">
+        <lucide-icon [img]="Check" class="w-5 h-5 mr-2" />Registrar Devolución
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="lg:col-span-2 space-y-6">
+
+      <!-- Devolución -->
+      <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+        <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Lote Devuelto</h2>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Cliente *</label>
+            <select-search [(ngModel)]="id_user" (ngModelChange)="onClienteChange()" [items]="clientes"
+              displayField="nombre" valueField="id_user" placeholder="Seleccionar cliente"></select-search>
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Lote Tostado *</label>
+            <select [(ngModel)]="id_lote_tostado" (change)="onLoteChange()" [disabled]="!id_user"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E] disabled:bg-[#F9F9F9]">
+              <option value="" disabled>Selecciona lote</option>
+              <option *ngFor="let l of lotesDelCliente" [value]="l.id_lote_tostado">
+                {{ l.id_lote_tostado }} · {{ l.perfil_tostado }} · {{ getStockTotal(l) | number:'1.0-0' }} gr
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Almacén del lote *</label>
+            <select [(ngModel)]="id_almacen" [disabled]="!id_lote_tostado"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E] disabled:bg-[#F9F9F9]">
+              <option value="" disabled>Selecciona almacén</option>
+              <option *ngFor="let a of almacenesConStock" [value]="a.id_almacen">
+                {{ a.nombre }} ({{ a.cantidad_kg | number:'1.0-0' }} gr)
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Cantidad de café tostado devuelta (gr) *</label>
+            <input type="number" min="0" step="1" [(ngModel)]="cantidad_tostado_kg"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E]" />
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Almacén de la tienda (destino) *</label>
+            <select [(ngModel)]="id_almacen_tienda"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E]">
+              <option value="" disabled>Selecciona almacén</option>
+              <option *ngFor="let a of almacenes" [value]="a.id_almacen">{{ a.nombre }}</option>
+            </select>
+          </div>
+
+          <div class="col-span-2">
+            <label class="block text-gray-700 text-sm mb-1">Motivo *</label>
+            <textarea [(ngModel)]="motivo" rows="3" placeholder="Ej. Tueste defectuoso"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E]"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reposición -->
+      <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" [(ngModel)]="reponer" class="w-4 h-4 accent-[#B8672E]" />
+          <span class="text-sm font-medium text-[#1F1F1F]">Reponer café verde al cliente</span>
+        </label>
+        <p class="text-xs text-gray-500 mt-1 ml-7">
+          El tueste de reposición se hace aparte con una Orden de Tueste normal.
+        </p>
+
+        <div *ngIf="reponer" class="grid grid-cols-2 gap-4 mt-4">
+          <div class="col-span-2">
+            <label class="block text-gray-700 text-sm mb-1">Lote verde de origen *</label>
+            <select [(ngModel)]="id_lote_origen" (change)="onLoteOrigenChange()"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E]">
+              <option value="" disabled>Selecciona lote</option>
+              <option *ngFor="let l of lotesVerdesTienda" [value]="l.id_lote">
+                {{ l.id_lote }}{{ l.productor ? ' · ' + l.productor : '' }}
+              </option>
+            </select>
+            <p class="text-xs text-gray-500 mt-1">
+              Si es el mismo lote de origen, el café verde se agrega al lote verde del cliente (y se reactiva si estaba eliminado). Si es otro, se crea un lote nuevo para el cliente.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Almacén del verde *</label>
+            <select [(ngModel)]="id_almacen_verde" [disabled]="!id_lote_origen"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E] disabled:bg-[#F9F9F9]">
+              <option value="" disabled>Selecciona almacén</option>
+              <option *ngFor="let a of almacenesVerde" [value]="a.id_almacen">
+                {{ a.nombre }}{{ a.cantidad_kg != null ? ' (' + (a.cantidad_kg | number:'1.0-0') + ' gr)' : '' }}
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Café verde a darle al cliente (gr) *</label>
+            <input type="number" min="0" step="1" [(ngModel)]="cantidad_verde_kg"
+              (ngModelChange)="onVerdeReposicionChange()"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E]" />
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm mb-1">Equivalente en café tostado (gr)</label>
+            <input type="number" min="0" step="1" [(ngModel)]="tostado_reposicion_kg"
+              (ngModelChange)="onTostadoReposicionChange()"
+              class="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B8672E]" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA -->
+    <div class="space-y-6">
+      <div class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+        <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Resumen</h2>
+
+        <div class="space-y-3">
+          <div class="bg-[#F9F9F9] rounded-lg p-4">
+            <p class="text-xs text-gray-500 uppercase">Café tostado disponible en el almacén</p>
+            <p class="text-2xl font-bold text-[#1F1F1F]">
+              {{ disponibleTostado | number:'1.0-0' }} <span class="text-sm font-normal">gr</span>
+            </p>
+          </div>
+
+          <div class="bg-[#F9F9F9] rounded-lg p-4">
+            <p class="text-xs text-gray-500 uppercase">Café tostado que se regresa a la tienda</p>
+            <p class="text-2xl font-bold text-[#B8672E]">
+              {{ (cantidad_tostado_kg || 0) | number:'1.0-0' }} <span class="text-sm font-normal">gr</span>
+            </p>
+          </div>
+
+          <div class="bg-[#F9F9F9] rounded-lg p-4">
+            <p class="text-xs text-gray-500 uppercase">Café tostado que le queda al cliente</p>
+            <p class="text-2xl font-bold"
+              [ngClass]="(disponibleTostado - (cantidad_tostado_kg || 0)) < 0 ? 'text-red-600' : 'text-[#1F1F1F]'">
+              {{ disponibleTostado - (cantidad_tostado_kg || 0) | number:'1.0-0' }} <span class="text-sm font-normal">gr</span>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Café verde (solo con reposición) -->
+      <div *ngIf="reponer" class="bg-white rounded-lg border border-[#E5E5E5] shadow-sm p-6">
+        <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Café Verde (Reposición)</h2>
+
+        <div class="space-y-3">
+          <div class="bg-[#F9F9F9] rounded-lg p-4">
+            <p class="text-xs text-gray-500 uppercase">Café verde disponible</p>
+            <p *ngIf="disponibleVerde !== null; else verdeDesconocido" class="text-2xl font-bold text-[#1F1F1F]">
+              {{ disponibleVerde | number:'1.0-0' }} <span class="text-sm font-normal">gr</span>
+            </p>
+            <ng-template #verdeDesconocido>
+              <p class="text-sm text-gray-500">Selecciona el lote y el almacén del verde.</p>
+            </ng-template>
+          </div>
+
+          <div class="bg-[#F9F9F9] rounded-lg p-4">
+            <p class="text-xs text-gray-500 uppercase">Café verde a darle al cliente</p>
+            <p class="text-2xl font-bold text-[#B8672E]">
+              {{ (cantidad_verde_kg || 0) | number:'1.0-0' }} <span class="text-sm font-normal">gr</span>
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+              ≈ {{ (tostado_reposicion_kg || 0) | number:'1.0-0' }} gr de café tostado
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
