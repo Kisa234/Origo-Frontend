@@ -6,6 +6,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { RoastsService } from '../../service/roasts.service';
 import { AvgTueste } from '../../../../shared/models/avg-tueste';
+import { UiService } from '../../../../shared/services/ui.service';
 
 
 @Component({
@@ -55,7 +56,7 @@ export class EditRoastComponent implements OnInit {
     grados_desarrollo: 0
   }
 
-  constructor(private roastSvc: RoastsService) { }
+  constructor(private roastSvc: RoastsService, private uiSvc: UiService) { }
 
   ngOnInit() {
     this.roastSvc.getTuesteById(this.roastId)
@@ -81,13 +82,40 @@ export class EditRoastComponent implements OnInit {
       });
   }
 
+  /** Fase 1 aún no hecha: el guardado del tostador completa el tueste. */
+  get pendienteCompletar(): boolean {
+    return !this.roast.fecha_completado;
+  }
+
   onSave() {
-    const payload: Tueste = { ...this.roast } as Tueste;
-    this.roastSvc.updateTueste(this.roastId, payload)
-      .subscribe(updated => {
+    const request$ = this.pendienteCompletar
+      // Fase 1: solo los valores medidos durante el tostado (fecha y responsable los pone el servidor)
+      ? this.roastSvc.completarTostado(this.roastId, {
+        temperatura_entrada: this.roast.temperatura_entrada,
+        llama_inicial: this.roast.llama_inicial,
+        aire_inicial: this.roast.aire_inicial,
+        punto_no_retorno: this.roast.punto_no_retorno,
+        tiempo_despues_crack: this.roast.tiempo_despues_crack,
+        temperatura_crack: this.roast.temperatura_crack,
+        temperatura_salida: this.roast.temperatura_salida,
+        tiempo_total: this.roast.tiempo_total,
+        porcentaje_caramelizacion: this.roast.porcentaje_caramelizacion,
+        desarrollo: this.roast.desarrollo,
+        grados_desarrollo: this.roast.grados_desarrollo,
+      })
+      // Ya completado: edición normal
+      : this.roastSvc.updateTueste(this.roastId, { ...this.roast } as Tueste);
+
+    request$.subscribe({
+      next: updated => {
         this.saved.emit(updated);
         this.close.emit();
-      });
+      },
+      error: err => {
+        const msg = err?.error?.error || 'No se pudo guardar el tueste.';
+        this.uiSvc.alert('error', 'Error', msg);
+      }
+    });
   }
 
   

@@ -28,5 +28,22 @@ export interface Tueste {
    agtrom_gourmet            :number,
    id_analisis_rapido        :number,
    id_lote_tostado           :number,
-   eliminado                 :number,   
+   eliminado                 :number,
+
+   // Fases: completar (tostador) y finalizar (ayudante). Fechas y responsables los pone el servidor.
+   fecha_registro?           :Date,
+   fecha_completado?         :Date | null,
+   completado_por_id?        :string | null,
+   fecha_finalizado?         :Date | null,
+   finalizado_por_id?        :string | null,
 }
+
+/** Body de PUT /tueste/completar/:id (fase 1). Al menos un campo. */
+export type TuesteValoresTostado = Partial<Pick<Tueste,
+   'temperatura_entrada' | 'llama_inicial' | 'aire_inicial' | 'punto_no_retorno' |
+   'tiempo_despues_crack' | 'temperatura_crack' | 'temperatura_salida' | 'tiempo_total' |
+   'porcentaje_caramelizacion' | 'desarrollo' | 'grados_desarrollo'>>;
+
+/** Valores de PUT /tueste/finalizar/:id (fase 2). Los cuatro obligatorios. */
+export type TuesteValoresSalida = Pick<Tueste,
+   'peso_salida' | 'merma' | 'agtrom_comercial' | 'agtrom_gourmet'>;

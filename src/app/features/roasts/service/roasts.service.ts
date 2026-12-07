@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Tueste } from '../../../shared/models/tueste';
+import { Tueste, TuesteValoresSalida, TuesteValoresTostado } from '../../../shared/models/tueste';
 import { environment } from '../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { AvgTueste } from '../../../shared/models/avg-tueste';
@@ -38,8 +38,14 @@ export class RoastsService {
     return this.http.get<Tueste[]>(`${this.baseUrl}/pedido/${id}`);
   }
 
-  completarTostado(id: string, tueste: Tueste): Observable<Tueste> {
-    return this.http.put<Tueste>(`${this.baseUrl}/c/${id}`, { tueste });
+  /** Fase 1 (tostador): valores medidos durante el tostado. Body plano. */
+  completarTostado(id: string, valores: TuesteValoresTostado): Observable<Tueste> {
+    return this.http.put<Tueste>(`${this.baseUrl}/completar/${id}`, valores);
+  }
+
+  /** Fase 2 (ayudante): peso de salida, merma y agtron. Deja estado_tueste "Completado". */
+  finalizarTostado(id: string, tueste: TuesteValoresSalida): Observable<Tueste> {
+    return this.http.put<Tueste>(`${this.baseUrl}/finalizar/${id}`, { tueste });
   }
 
   getAverageTueste(id: string): Observable<AvgTueste> {

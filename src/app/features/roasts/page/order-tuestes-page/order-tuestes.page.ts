@@ -70,6 +70,34 @@ export class OrderTuestesPage implements OnInit {
     });
   }
 
+  /**
+   * Fase del batch:
+   * - pendiente: falta la fase 1 (completar, tostador).
+   * - tostado: fase 1 hecha, falta la fase 2 (finalizar, ayudante).
+   * - finalizado: estado_tueste "Completado".
+   */
+  fase(r: Tueste): 'pendiente' | 'tostado' | 'finalizado' {
+    if (r.estado_tueste === 'Completado' || r.fecha_finalizado) return 'finalizado';
+    if (r.fecha_completado) return 'tostado';
+    return 'pendiente';
+  }
+
+  faseLabel(r: Tueste): string {
+    switch (this.fase(r)) {
+      case 'finalizado': return 'Completado';
+      case 'tostado': return 'Tostado';
+      default: return 'Pendiente';
+    }
+  }
+
+  faseClass(r: Tueste): string {
+    switch (this.fase(r)) {
+      case 'finalizado': return 'bg-green-100 text-green-700';
+      case 'tostado': return 'bg-blue-100 text-blue-700';
+      default: return 'bg-yellow-100 text-yellow-700';
+    }
+  }
+
   openEdit(id: string): void {
     this.selectedId = id;
     this.showEdit = true;

@@ -1,4 +1,5 @@
-import { Tueste } from './../../../../shared/models/tueste';
+import { Tueste, TuesteValoresSalida } from './../../../../shared/models/tueste';
+import { UiService } from '../../../../shared/services/ui.service';
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ export class CompleteRoastComponent implements OnInit {
     this.roast.agtrom_comercial = parseFloat(((this.roast.agtrom_gourmet! + 1.528 ) * 0.74294).toFixed(1));
   }
 
-  constructor(private roastSvc: RoastsService) {}
+  constructor(private roastSvc: RoastsService, private uiSvc: UiService) {}
 
   ngOnInit() {
     this.roastSvc.getTuesteById(this.roastId).subscribe((tueste: Tueste) => {
@@ -46,12 +47,24 @@ export class CompleteRoastComponent implements OnInit {
       .toFixed(2);
   }
 
+  /** Fase 2: peso de salida, merma y agtron. Requiere la fase 1 (completar) hecha. */
   onComplete() {
-    const payload: Tueste = { ...this.roast } as Tueste;
-    this.roastSvc.completarTostado(this.roastId, payload )
-      .subscribe(Tueste => {
-        this.saved.emit(Tueste);
-        this.close.emit();
+    const payload: TuesteValoresSalida = {
+      peso_salida: this.roast.peso_salida!,
+      merma: this.roast.merma!,
+      agtrom_comercial: this.roast.agtrom_comercial!,
+      agtrom_gourmet: this.roast.agtrom_gourmet!,
+    };
+    this.roastSvc.finalizarTostado(this.roastId, payload)
+      .subscribe({
+        next: tueste => {
+          this.saved.emit(tueste);
+          this.close.emit();
+        },
+        error: err => {
+          const msg = err?.error?.error || 'No se pudo finalizar el tueste.';
+          this.uiSvc.alert('error', 'Error', msg);
+        }
       });
   }
 }
