@@ -98,6 +98,7 @@
               <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Tipo</th>
               <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Fecha Registro</th>
               <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Cantidad</th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Precio Venta</th>
               <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Estado</th>
               <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Facturado</th>
               <th class="px-4 py-3 text-right text-xs font-medium text-gray-600 uppercase">Acciones</th>
@@ -108,6 +109,9 @@
               <td class="px-4 py-3 font-medium">{{ p.tipo_pedido }}</td>
               <td class="px-4 py-3 text-gray-600">{{ p.fecha_registro | date:'dd/MM/yyyy' }}</td>
               <td class="px-4 py-3 text-gray-600">{{ p.cantidad | number:'1.0-0' }}</td>
+              <td class="px-4 py-3 text-gray-600">
+                {{ p.precio_venta != null ? ('S/. ' + (p.precio_venta | number:'1.2-2')) : '—' }}
+              </td>
               <td class="px-4 py-3">
                 <span class="px-2 py-0.5 rounded-full text-xs" [ngClass]="estadoPedidoClass(p.estado_pedido)">
                   {{ p.estado_pedido }}
@@ -126,7 +130,7 @@
               </td>
             </tr>
             <tr *ngIf="pedidos.length === 0">
-              <td colspan="6" class="px-4 py-8 text-center text-gray-400">Sin pedidos registrados.</td>
+              <td colspan="7" class="px-4 py-8 text-center text-gray-400">Sin pedidos registrados.</td>
             </tr>
           </tbody>
         </table>

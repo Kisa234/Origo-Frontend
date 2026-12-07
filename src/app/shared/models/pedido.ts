@@ -40,6 +40,9 @@ export interface Pedido {
   separado?: boolean | null;
   fecha_separado?: Date | null;
   separado_por_id?: string | null;
+
+  // Monto total del pedido. Opcional, >= 0. En update, null lo borra.
+  precio_venta?: number | null;
 }
 
 export interface PedidoConLote extends Pedido {

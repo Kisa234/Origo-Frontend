@@ -35,7 +35,8 @@ export class OrderFormPage implements OnInit {
     id_user: '',
     id_lote: '',
     comentario: '',
-    id_almacen: ''
+    id_almacen: '',
+    precio_venta: null
   };
 
   tipos = ['Venta Verde', 'Tostado Verde'];
@@ -193,6 +194,12 @@ export class OrderFormPage implements OnInit {
       return;
     }
 
+    // Precio de venta: opcional; vacío = sin precio
+    if (this.model.precio_venta != null && this.model.precio_venta < 0) {
+      this.uiSvc.alert('warning', 'Precio inválido', 'El precio de venta debe ser mayor o igual a 0.');
+      return;
+    }
+
     this.loading = true;
 
     if (this.mode === 'create') {
@@ -222,7 +229,9 @@ export class OrderFormPage implements OnInit {
     this.pedidoSvc.updatePedido(this.orderId, {
       cantidad: this.model.cantidad,
       comentario: this.model.comentario,
-      id_almacen: this.model.id_almacen
+      id_almacen: this.model.id_almacen,
+      // null borra el precio en el backend
+      precio_venta: this.model.precio_venta ?? null
     }).subscribe({
       next: () => {
         this.uiSvc.alert('success', 'Pedido actualizado', 'El pedido se actualizó correctamente.');
